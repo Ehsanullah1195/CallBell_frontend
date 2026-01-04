@@ -6,11 +6,10 @@ import { useCall } from "../../Provider/Provider";
 import socket from "../../utils/soket";
 import { useNavigate } from "react-router-dom";
 import CallRequest from "./CallRequest";
+import { BASE_URL } from "../../config/constant";
+import axios from "axios";
 
-export default function CallManager({
-  userId,
-  userName = "CallBell-user",
-}) {
+export default function CallManager({ userId, userName = "CallBell-user" }) {
   const [waitingCall, setWaitingCall] = useState(false);
   const { user } = useCall();
   const guestName = localStorage.getItem("guestName");
@@ -54,6 +53,18 @@ export default function CallManager({
       to: userId,
       roomName,
     });
+    const sendVoipPush = async () => {
+      try {
+        const response = await axios.post(`${BASE_URL}/push/send-voip-push`);
+        console.log("Push API response:", response.data);
+      } catch (error) {
+        console.error(
+          "Error sending push:",
+          error.response?.data || error.message
+        );
+      }
+    };
+    sendVoipPush();
   }, [userId, guestName]);
 
   const handleCloseCall = useCallback(() => {
